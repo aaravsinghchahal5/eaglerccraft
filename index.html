@@ -27,7 +27,6 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
 
-    /* Left Sidebar */
     .sidebar {
       width: 270px;
       background-color: #14171f;
@@ -73,7 +72,6 @@
       color: #10b981;
     }
 
-    /* Main Center Area */
     .main-view {
       flex: 1;
       display: flex;
@@ -89,7 +87,6 @@
       height: 20px;
     }
 
-    /* Center Title & Play Button */
     .center-hero {
       display: flex;
       flex-direction: column;
@@ -127,7 +124,6 @@
       transform: translateY(1px);
     }
 
-    /* Bottom Description */
     .description-box {
       max-width: 550px;
       color: #9ca3af;
@@ -139,7 +135,6 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    /* Fullscreen Game Frame (Dynamic viewport height fixes iPad/Mobile bottom cutoff) */
     #game-frame {
       display: none;
       position: fixed;
@@ -154,7 +149,6 @@
       background: #000;
     }
 
-    /* Shared Floating Overlay Button Style */
     .hud-btn {
       display: none;
       position: fixed;
@@ -175,7 +169,6 @@
       transition: all 0.2s ease;
     }
 
-    /* Top Left Fullscreen Button */
     #fs-btn {
       left: max(12px, env(safe-area-inset-left));
     }
@@ -184,10 +177,8 @@
       background: rgba(16, 185, 129, 0.85);
       border-color: rgba(16, 185, 129, 1);
       color: #ffffff;
-      transform: translateY(-1px);
     }
 
-    /* Top Right Back to Hub Button */
     #back-btn {
       right: max(12px, env(safe-area-inset-right));
     }
@@ -196,10 +187,8 @@
       background: rgba(239, 68, 68, 0.85);
       border-color: rgba(239, 68, 68, 1);
       color: #ffffff;
-      transform: translateY(-1px);
     }
 
-    /* Responsive Mobile/Tablet Layout */
     @media (max-width: 680px) {
       .sidebar {
         width: 150px;
@@ -224,57 +213,30 @@
 
   <div class="main-view">
     <div class="spacer"></div>
-    
     <div class="center-hero">
       <h1 class="version-title" id="display-title">1.5.2</h1>
       <button class="play-btn" id="play-btn">PLAY</button>
     </div>
-
     <div class="description-box" id="display-desc">
       Classic 1.5.2 Redstone Update featuring lightweight performance, nostalgic textures, and old-school mechanics.
     </div>
   </div>
 
-  <button class="hud-btn" id="fs-btn">⛶ Fullscreen</button>
-  <button class="hud-btn" id="back-btn">✕ Back to Hub</button>
+  <button class="hud-btn" id="fs-btn">Fullscreen</button>
+  <button class="hud-btn" id="back-btn">Back to Hub</button>
   <iframe id="game-frame" allow="fullscreen; autoplay; pointer-lock; keyboard-map"></iframe>
 
   <script>
     const versions = [
-      {
-        name: "1.5.2",
-        file: "1.5.2.html",
-        desc: "Classic 1.5.2 Redstone Update featuring lightweight performance, nostalgic textures, and old-school mechanics."
-      },
-      {
-        name: "1.8.8 WASM",
-        file: "1.8-wasm.html",
-        desc: "High-performance WebAssembly build of 1.8.8 for smoother frame rates and classic PvP mechanics."
-      },
-      {
-        name: "1.8.8 JS",
-        file: "1.8.html",
-        desc: "Standard JavaScript build of 1.8.8 with broad browser compatibility and classic combat."
-      },
-      {
-        name: "1.12.2 WASM",
-        file: "1.12-wasm.html",
-        desc: "WebAssembly-powered 1.12.2 featuring boosted FPS, colored beds, concrete, and newer blocks."
-      },
-      {
-        name: "1.12.2 JS",
-        file: "1.12.html",
-        desc: "Standard JavaScript build of 1.12.2 with expanded crafting recipes, blocks, and survival features."
-      },
-      {
-        name: "26.2",
-        file: "26.2.html",
-        desc: "Modernized port featuring updated mechanics, fresh textures, and newer gameplay additions."
-      }
+      { name: "1.5.2", file: "1.5.2.html", desc: "Classic 1.5.2 Redstone Update featuring lightweight performance, nostalgic textures, and old-school mechanics." },
+      { name: "1.8.8 WASM", file: "1.8-wasm.html", desc: "High-performance WebAssembly build of 1.8.8 for smoother frame rates and classic PvP mechanics." },
+      { name: "1.8.8 JS", file: "1.8.html", desc: "Standard JavaScript build of 1.8.8 with broad browser compatibility and classic combat." },
+      { name: "1.12.2 WASM", file: "1.12-wasm.html", desc: "WebAssembly-powered 1.12.2 featuring boosted FPS, colored beds, concrete, and newer blocks." },
+      { name: "1.12.2 JS", file: "1.12.html", desc: "Standard JavaScript build of 1.12.2 with expanded crafting recipes, blocks, and survival features." },
+      { name: "26.2", file: "26.2.html", desc: "Modernized port featuring updated mechanics, fresh textures, and newer gameplay additions." }
     ];
 
     let selectedVersion = versions[0];
-
     const sidebar = document.getElementById("sidebar");
     const displayTitle = document.getElementById("display-title");
     const displayDesc = document.getElementById("display-desc");
@@ -283,15 +245,10 @@
     const backBtn = document.getElementById("back-btn");
     const gameFrame = document.getElementById("game-frame");
 
-    // Helper to keep keyboard focus locked inside Eaglercraft
     function focusGame() {
       if (gameFrame.style.display === "block") {
         gameFrame.focus();
-        try {
-          if (gameFrame.contentWindow) {
-            gameFrame.contentWindow.focus();
-          }
-        } catch (e) {}
+        try { if (gameFrame.contentWindow) gameFrame.contentWindow.focus(); } catch (e) {}
       }
     }
 
@@ -299,7 +256,6 @@
       const btn = document.createElement("button");
       btn.className = "version-btn" + (index === 0 ? " active" : "");
       btn.textContent = ver.name;
-
       btn.onclick = () => {
         document.querySelectorAll(".version-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
@@ -307,11 +263,9 @@
         displayTitle.textContent = ver.name;
         displayDesc.textContent = ver.desc;
       };
-
       sidebar.appendChild(btn);
     });
 
-    // Launch selected HTML file
     playBtn.onclick = () => {
       gameFrame.src = selectedVersion.file;
       gameFrame.style.display = "block";
@@ -320,7 +274,6 @@
       focusGame();
     };
 
-    // Focus keyboard as soon as game finishes loading and whenever interacted with
     gameFrame.onload = () => {
       focusGame();
       setTimeout(focusGame, 300);
@@ -332,48 +285,38 @@
 
     window.addEventListener("focus", focusGame);
 
-    // Native Fullscreen Toggle (Top Left)
     fsBtn.onclick = () => {
       const el = document.documentElement;
       const isFs = document.fullscreenElement || document.webkitFullscreenElement;
-
       if (!isFs) {
-        if (el.requestFullscreen) {
-          el.requestFullscreen();
-        } else if (el.webkitRequestFullscreen) {
-          el.webkitRequestFullscreen();
-        } else if (gameFrame.webkitRequestFullscreen) {
-          gameFrame.webkitRequestFullscreen();
-        }
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else if (gameFrame.webkitRequestFullscreen) gameFrame.webkitRequestFullscreen();
       } else {
-        if (document.exitFullscreen) {
-          document.exitFullscreen();
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       }
       setTimeout(focusGame, 150);
     };
 
     function updateFsLabel() {
       const isFs = document.fullscreenElement || document.webkitFullscreenElement;
-      fsBtn.textContent = isFs ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
+      fsBtn.textContent = isFs ? "Exit Fullscreen" : "Fullscreen";
       focusGame();
     }
 
-Use code with caution.
-document.addEventListener("fullscreenchange", updateFsLabel);
-document.addEventListener("webkitfullscreenchange", updateFsLabel);
-// Return to Hub and unload game to save RAM/CPU
-backBtn.onclick = () => {
-if (document.fullscreenElement) {
-document.exitFullscreen();
-} else if (document.webkitFullscreenElement) {
-document.webkitExitFullscreen();
-}
-gameFrame.style.display = "none";
-fsBtn.style.display = "none";
-backBtn.style.display = "none";
-gameFrame.src = "";
-window.focus();
-}
+    document.addEventListener("fullscreenchange", updateFsLabel);
+    document.addEventListener("webkitfullscreenchange", updateFsLabel);
+
+    backBtn.onclick = () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+      gameFrame.style.display = "none";
+      fsBtn.style.display = "none";
+      backBtn.style.display = "none";
+      gameFrame.src = "";
+      window.focus();
+    };
+  </script>
+</body>
+</html>
