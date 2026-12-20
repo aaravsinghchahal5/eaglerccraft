@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Eaglercraft Hub</title>
   <style>
     * {
@@ -12,12 +12,19 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    body {
-      display: flex;
-      height: 100vh;
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
       background-color: #0d0f14;
       color: #ffffff;
       overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      display: flex;
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     /* Left Sidebar */
@@ -73,13 +80,13 @@
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: 60px 40px;
+      padding: 40px 24px;
       background: radial-gradient(circle at center, #181d29 0%, #0d0f14 75%);
       text-align: center;
     }
 
     .spacer {
-      height: 40px;
+      height: 20px;
     }
 
     /* Center Title & Play Button */
@@ -91,7 +98,7 @@
     }
 
     .version-title {
-      font-size: 64px;
+      font-size: clamp(38px, 6vw, 64px);
       font-weight: 900;
       letter-spacing: -1.5px;
       text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
@@ -132,38 +139,57 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    /* Fullscreen Game Frame */
+    /* Fullscreen Game Frame (Dynamic viewport height fixes iPad/Mobile bottom cutoff) */
     #game-frame {
       display: none;
       position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom);
       border: none;
       z-index: 100;
       background: #000;
     }
 
-    /* Top Right Back to Hub Button */
-    #back-btn {
+    /* Shared Floating Overlay Button Style */
+    .hud-btn {
       display: none;
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: max(12px, env(safe-area-inset-top));
       z-index: 101;
-      background: rgba(20, 23, 31, 0.75);
+      background: rgba(20, 23, 31, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       color: #e5e7eb;
       border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 10px 18px;
+      padding: 9px 15px;
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       border-radius: 10px;
       cursor: pointer;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45);
       transition: all 0.2s ease;
+    }
+
+    /* Top Left Fullscreen Button */
+    #fs-btn {
+      left: max(12px, env(safe-area-inset-left));
+    }
+
+    #fs-btn:hover {
+      background: rgba(16, 185, 129, 0.85);
+      border-color: rgba(16, 185, 129, 1);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* Top Right Back to Hub Button */
+    #back-btn {
+      right: max(12px, env(safe-area-inset-right));
     }
 
     #back-btn:hover {
@@ -171,6 +197,22 @@
       border-color: rgba(239, 68, 68, 1);
       color: #ffffff;
       transform: translateY(-1px);
+    }
+
+    /* Responsive Mobile/Tablet Layout */
+    @media (max-width: 680px) {
+      .sidebar {
+        width: 150px;
+        padding: 16px 10px;
+      }
+      .version-btn {
+        padding: 11px 12px;
+        font-size: 13px;
+      }
+      .play-btn {
+        padding: 14px 42px;
+        font-size: 18px;
+      }
     }
   </style>
 </head>
@@ -193,8 +235,9 @@
     </div>
   </div>
 
-  <button id="back-btn">✕ Back to Hub</button>
-  <iframe id="game-frame"></iframe>
+  <button class="hud-btn" id="fs-btn">⛶ Fullscreen</button>
+  <button class="hud-btn" id="back-btn">✕ Back to Hub</button>
+  <iframe id="game-frame" allow="fullscreen; autoplay; pointer-lock; keyboard-map"></iframe>
 
   <script>
     const versions = [
@@ -236,8 +279,21 @@
     const displayTitle = document.getElementById("display-title");
     const displayDesc = document.getElementById("display-desc");
     const playBtn = document.getElementById("play-btn");
+    const fsBtn = document.getElementById("fs-btn");
     const backBtn = document.getElementById("back-btn");
     const gameFrame = document.getElementById("game-frame");
+
+    // Helper to keep keyboard focus locked inside Eaglercraft
+    function focusGame() {
+      if (gameFrame.style.display === "block") {
+        gameFrame.focus();
+        try {
+          if (gameFrame.contentWindow) {
+            gameFrame.contentWindow.focus();
+          }
+        } catch (e) {}
+      }
+    }
 
     versions.forEach((ver, index) => {
       const btn = document.createElement("button");
@@ -255,18 +311,69 @@
       sidebar.appendChild(btn);
     });
 
+    // Launch selected HTML file
     playBtn.onclick = () => {
       gameFrame.src = selectedVersion.file;
       gameFrame.style.display = "block";
+      fsBtn.style.display = "block";
       backBtn.style.display = "block";
+      focusGame();
     };
 
-    backBtn.onclick = () => {
-      gameFrame.style.display = "none";
-      backBtn.style.display = "none";
-      gameFrame.src = "";
+    // Focus keyboard as soon as game finishes loading and whenever interacted with
+    gameFrame.onload = () => {
+      focusGame();
+      setTimeout(focusGame, 300);
+      try {
+        gameFrame.contentWindow.addEventListener("pointerdown", focusGame);
+        gameFrame.contentWindow.addEventListener("click", focusGame);
+      } catch (e) {}
     };
-  </script>
 
-</body>
-</html>
+    window.addEventListener("focus", focusGame);
+
+    // Native Fullscreen Toggle (Top Left)
+    fsBtn.onclick = () => {
+      const el = document.documentElement;
+      const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+
+      if (!isFs) {
+        if (el.requestFullscreen) {
+          el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        } else if (gameFrame.webkitRequestFullscreen) {
+          gameFrame.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+      setTimeout(focusGame, 150);
+    };
+
+    function updateFsLabel() {
+      const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+      fsBtn.textContent = isFs ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
+      focusGame();
+    }
+
+Use code with caution.
+document.addEventListener("fullscreenchange", updateFsLabel);
+document.addEventListener("webkitfullscreenchange", updateFsLabel);
+// Return to Hub and unload game to save RAM/CPU
+backBtn.onclick = () => {
+if (document.fullscreenElement) {
+document.exitFullscreen();
+} else if (document.webkitFullscreenElement) {
+document.webkitExitFullscreen();
+}
+gameFrame.style.display = "none";
+fsBtn.style.display = "none";
+backBtn.style.display = "none";
+gameFrame.src = "";
+window.focus();
+}
