@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Eaglercraft Hub</title>
+  <title>Aarav</title>
   <style>
     * {
       box-sizing: border-box;
@@ -28,71 +28,26 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
 
-    /* Top Navigation Bar */
-    .top-nav {
-      height: 54px;
-      min-height: 54px;
+    .topbar {
+      display: flex;
+      gap: 10px;
+      padding: 10px 16px;
+      padding-top: max(10px, env(safe-area-inset-top));
       background-color: #14171f;
       border-bottom: 1px solid #232836;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 20px;
-      gap: 12px;
-      z-index: 10;
+      flex-shrink: 0;
     }
 
-    .brand-title {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: #e5e7eb;
-    }
-
-    .top-tabs {
-      display: flex;
-      gap: 8px;
-    }
-
-    .top-tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: #9ca3af;
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .top-tab-btn:hover {
-      background-color: #1c202b;
-      color: #ffffff;
-    }
-
-    .top-tab-btn.active {
-      background-color: rgba(16, 185, 129, 0.12);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #10b981;
-    }
-
-    /* App Views */
-    .app-section {
+    .view {
       flex: 1;
       display: flex;
-      width: 100%;
       min-height: 0;
-      overflow: hidden;
     }
 
-    .app-section.hidden {
+    .view[hidden] {
       display: none;
     }
 
-    /* Original Hub Styles */
     .sidebar {
       width: 270px;
       background-color: #14171f;
@@ -114,7 +69,9 @@
       padding-left: 12px;
     }
 
-    .version-btn {
+    .version-btn,
+    .tab-btn,
+    .provider-btn {
       background: transparent;
       border: 1px solid transparent;
       color: #9ca3af;
@@ -125,14 +82,23 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
+      flex-shrink: 0;
     }
 
-    .version-btn:hover {
+    .tab-btn {
+      padding: 9px 20px;
+    }
+
+    .version-btn:hover,
+    .tab-btn:hover,
+    .provider-btn:hover {
       background-color: #1c202b;
       color: #ffffff;
     }
 
-    .version-btn.active {
+    .version-btn.active,
+    .tab-btn.active,
+    .provider-btn.active {
       background-color: rgba(16, 185, 129, 0.12);
       border-color: rgba(16, 185, 129, 0.4);
       color: #10b981;
@@ -147,6 +113,7 @@
       padding: 40px 24px;
       background: radial-gradient(circle at center, #181d29 0%, #0d0f14 75%);
       text-align: center;
+      overflow-y: auto;
     }
 
     .spacer {
@@ -201,194 +168,129 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    /* AI Chat View Styles */
-    .ai-container {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      background: radial-gradient(circle at center, #181d29 0%, #0d0f14 75%);
-      min-height: 0;
+    /* ---------- AI chat ---------- */
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #6b7280;
+      text-transform: uppercase;
+      padding-left: 12px;
+      margin-top: 8px;
     }
 
-    .ai-config-bar {
-      background-color: #14171f;
-      border-bottom: 1px solid #232836;
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .ai-input, .ai-select {
-      background-color: #0d0f14;
+    .field {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid #232836;
-      color: #ffffff;
-      padding: 9px 12px;
       border-radius: 10px;
-      font-size: 13px;
+      color: #ffffff;
+      padding: 12px 14px;
+      font-size: 16px;
       outline: none;
-      transition: border-color 0.2s ease;
+      flex-shrink: 0;
     }
 
-    .ai-input:focus, .ai-select:focus {
+    .field:focus {
       border-color: rgba(16, 185, 129, 0.6);
     }
 
-    .ai-select {
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .ai-input.key-field {
-      flex: 1;
-      min-width: 190px;
-    }
-
-    .ai-input.model-field {
-      width: 210px;
-    }
-
-    .ai-btn {
-      background-color: #1c202b;
-      border: 1px solid #2d3446;
-      color: #e5e7eb;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .ai-btn:hover {
-      background-color: #262b3a;
-      color: #ffffff;
-    }
-
-    .ai-btn.primary {
+    .action-btn {
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      border: none;
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+      border: none;
+      padding: 13px 20px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      border-radius: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .ai-btn.primary:hover {
-      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
     }
 
-    .ai-btn.danger:hover {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
+    .action-btn.secondary {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #9ca3af;
     }
 
-    .save-status {
+    .status {
       font-size: 12px;
-      color: #10b981;
-      font-weight: 600;
-      min-width: 60px;
+      line-height: 1.5;
+      color: #9ca3af;
+      padding: 0 12px;
+      min-height: 18px;
     }
 
-    .chat-messages {
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: radial-gradient(circle at center, #181d29 0%, #0d0f14 75%);
+    }
+
+    .messages {
       flex: 1;
       overflow-y: auto;
       padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      max-width: 900px;
-      width: 100%;
-      margin: 0 auto;
+      gap: 12px;
     }
 
-    .chat-empty {
-      margin: auto;
-      text-align: center;
-      color: #6b7280;
-      font-size: 14px;
+    .msg {
+      max-width: min(720px, 90%);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 15px;
       line-height: 1.6;
-      max-width: 440px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      padding: 20px 24px;
-      border-radius: 14px;
-    }
-
-    .msg-bubble {
-      max-width: 80%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      font-size: 14px;
-      line-height: 1.55;
       white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .msg-bubble.user {
-      align-self: flex-end;
-      background-color: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #ecfdf5;
-    }
-
-    .msg-bubble.assistant {
-      align-self: flex-start;
-      background-color: #14171f;
-      border: 1px solid #232836;
+      overflow-wrap: anywhere;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       color: #e5e7eb;
+      align-self: flex-start;
     }
 
-    .msg-bubble.error {
-      align-self: flex-start;
-      background-color: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .msg.error {
+      border-color: rgba(239, 68, 68, 0.6);
       color: #fca5a5;
     }
 
-    .msg-role {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 4px;
-      opacity: 0.7;
+    .empty-hint {
+      margin: auto;
+      color: #6b7280;
+      text-align: center;
+      font-size: 15px;
     }
 
-    .chat-input-bar {
-      background-color: #14171f;
-      border-top: 1px solid #232836;
-      padding: 14px 20px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .chat-input-inner {
+    .composer {
       display: flex;
       gap: 10px;
-      width: 100%;
-      max-width: 900px;
+      padding: 14px 24px;
+      border-top: 1px solid #232836;
     }
 
-    .chat-textarea {
+    .composer textarea {
       flex: 1;
-      background-color: #0d0f14;
-      border: 1px solid #232836;
-      color: #ffffff;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 14px;
+      min-width: 0;
       resize: none;
-      height: 46px;
-      max-height: 120px;
-      outline: none;
+      height: 50px;
     }
 
-    .chat-textarea:focus {
-      border-color: rgba(16, 185, 129, 0.6);
-    }
-
-    /* Fullscreen Game Iframe & HUD */
     #game-frame {
       display: none;
       position: fixed;
@@ -448,376 +350,478 @@
         width: 150px;
         padding: 16px 10px;
       }
-      .version-btn {
+      .version-btn,
+      .provider-btn {
         padding: 11px 12px;
         font-size: 13px;
       }
       .play-btn {
         padding: 14px 42px;
-font-size: 18px;
-}
-.ai-input.model-field {
-width: 100%;
-}
-.msg-bubble {
-max-width: 92%;
-}
-}
+        font-size: 18px;
+      }
+      #chat-view {
+        flex-direction: column;
+      }
+      #chat-view .sidebar {
+        width: 100%;
+        max-height: 55%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+        border-right: none;
+        border-bottom: 1px solid #232836;
+      }
+      #chat-view .sidebar-header {
+        display: none;
+      }
+      #chat-view .sidebar .provider-btn,
+      #chat-view .sidebar .action-btn {
+        flex: 1;
+        padding: 9px 8px;
+        text-align: center;
+      }
+      #chat-view .field-label {
+        display: none;
+      }
+      #chat-view .status {
+        width: 100%;
+        min-height: 0;
+      }
+      .messages,
+      .composer {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
 
+  <nav class="topbar">
+    <button class="tab-btn active" data-view="games-view">Games</button>
+    <button class="tab-btn" data-view="chat-view">AI Chat</button>
+  </nav>
 
-Eaglercraft Hub
+  <div class="view" id="games-view">
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">Versions</div>
+    </div>
 
-Versions
-AI Chat
+    <div class="main-view">
+      <div class="spacer"></div>
+      <div class="center-hero">
+        <h1 class="version-title" id="display-title">1.5.2</h1>
+        <button class="play-btn" id="play-btn">PLAY</button>
+      </div>
+      <div class="description-box" id="display-desc">
+        Classic 1.5.2 Redstone Update featuring lightweight performance, nostalgic textures, and old-school mechanics.
+      </div>
+    </div>
+  </div>
 
-Versions
-1.5.2
-PLAY
+  <div class="view" id="chat-view" hidden>
+    <div class="sidebar">
+      <div class="sidebar-header">Provider</div>
+      <button class="provider-btn" data-provider="gemini">Google Gemini</button>
+      <button class="provider-btn" data-provider="openai">OpenAI</button>
+      <button class="provider-btn" data-provider="claude">Claude</button>
 
+      <label class="field-label" for="api-key">API Key</label>
+      <input class="field" id="api-key" type="password" aria-label="API key" autocomplete="off" autocapitalize="off" spellcheck="false">
 
-Classic 1.5.2 Redstone Update featuring lightweight performance, nostalgic textures, and old-school mechanics.
+      <label class="field-label" for="model-name">Model</label>
+      <input class="field" id="model-name" type="text" aria-label="Model name" placeholder="Type model name" autocomplete="off" autocapitalize="off" spellcheck="false">
 
+      <button class="action-btn" id="save-btn">SAVE</button>
+      <button class="action-btn secondary" id="clear-btn">Clear Chat</button>
+      <button class="action-btn secondary" id="forget-btn">Forget Key</button>
+      <div class="status" id="status" role="status"></div>
+    </div>
 
-Google Gemini
-OpenAI
-Anthropic Claude
+    <div class="chat-main">
+      <div class="messages" id="messages"></div>
+      <div class="composer">
+        <textarea class="field" id="chat-input" placeholder="Message..."></textarea>
+        <button class="action-btn" id="send-btn" disabled>SEND</button>
+      </div>
+    </div>
+  </div>
 
+  <button class="hud-btn" id="fs-btn">Fullscreen</button>
+  <button class="hud-btn" id="back-btn">Back to Hub</button>
+  <iframe id="game-frame" allow="fullscreen; autoplay; pointer-lock; keyboard-map"></iframe>
 
+  <script>
+    const versions = [
+      { name: "1.5.2", file: "1.5.2.html", desc: "Classic 1.5.2 Redstone Update featuring lightweight performance, nostalgic textures, and old-school mechanics." },
+      { name: "1.8.8 WASM", file: "1.8-wasm.html", desc: "High-performance WebAssembly build of 1.8.8 for smoother frame rates and classic PvP mechanics." },
+      { name: "1.8.8 JS", file: "1.8.html", desc: "Standard JavaScript build of 1.8.8 with broad browser compatibility and classic combat." },
+      { name: "1.12.2 WASM", file: "1.12-wasm.html", desc: "WebAssembly-powered 1.12.2 featuring boosted FPS, colored beds, concrete, and newer blocks." },
+      { name: "1.12.2 JS", file: "1.12.html", desc: "Standard JavaScript build of 1.12.2 with expanded crafting recipes, blocks, and survival features." },
+      { name: "26.2", file: "26.2.html", desc: "Modernized port featuring updated mechanics, fresh textures, and newer gameplay additions." }
+    ];
 
-Save
-Clear Chat
+    let selectedVersion = versions[0];
+    const sidebar = document.getElementById("sidebar");
+    const displayTitle = document.getElementById("display-title");
+    const displayDesc = document.getElementById("display-desc");
+    const playBtn = document.getElementById("play-btn");
+    const fsBtn = document.getElementById("fs-btn");
+    const backBtn = document.getElementById("back-btn");
+    const gameFrame = document.getElementById("game-frame");
 
-Choose your provider, paste your API key, type the exact model name manually, and click Save to store your settings and chat history in cookies.
+    function focusGame() {
+      if (gameFrame.style.display === "block") {
+        gameFrame.focus();
+        try { if (gameFrame.contentWindow) gameFrame.contentWindow.focus(); } catch (e) {}
+      }
+    }
 
-Send
+    versions.forEach((ver, index) => {
+      const btn = document.createElement("button");
+      btn.className = "version-btn" + (index === 0 ? " active" : "");
+      btn.textContent = ver.name;
+      btn.onclick = () => {
+        document.querySelectorAll(".version-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedVersion = ver;
+        displayTitle.textContent = ver.name;
+        displayDesc.textContent = ver.desc;
+      };
+      sidebar.appendChild(btn);
+    });
 
+    playBtn.onclick = () => {
+      gameFrame.src = selectedVersion.file;
+      gameFrame.style.display = "block";
+      fsBtn.style.display = "block";
+      backBtn.style.display = "block";
+      focusGame();
+    };
 
+    gameFrame.onload = () => {
+      focusGame();
+      setTimeout(focusGame, 300);
+      try {
+        gameFrame.contentWindow.addEventListener("pointerdown", focusGame);
+        gameFrame.contentWindow.addEventListener("click", focusGame);
+      } catch (e) {}
+    };
 
-Fullscreen
-Back to Hub
-/* ================= TOP TABS ================= */
-const tabGames = document.getElementById("tab-games");
-const tabAi = document.getElementById("tab-ai");
-const sectionGames = document.getElementById("section-games");
-const sectionAi = document.getElementById("section-ai");
-tabGames.onclick = () => {
-tabGames.classList.add("active");
-tabAi.classList.remove("active");
-sectionGames.classList.remove("hidden");
-sectionAi.classList.add("hidden");
-};
-tabAi.onclick = () => {
-tabAi.classList.add("active");
-tabGames.classList.remove("active");
-sectionAi.classList.remove("hidden");
-sectionGames.classList.add("hidden");
-};
-/* ================= ORIGINAL EAGLERCRAFT HUB ================= */
-const versions = [
-{ name: "1.5.2", file: "1.5.2.html", desc: "Classic 1.5.2 Redstone Update featuring lightweight performance, nostalgic textures, and old-school mechanics." },
-{ name: "1.8.8 WASM", file: "1.8-wasm.html", desc: "High-performance WebAssembly build of 1.8.8 for smoother frame rates and classic PvP mechanics." },
-{ name: "1.8.8 JS", file: "1.8.html", desc: "Standard JavaScript build of 1.8.8 with broad browser compatibility and classic combat." },
-{ name: "1.12.2 WASM", file: "1.12-wasm.html", desc: "WebAssembly-powered 1.12.2 featuring boosted FPS, colored beds, concrete, and newer blocks." },
-{ name: "1.12.2 JS", file: "1.12.html", desc: "Standard JavaScript build of 1.12.2 with expanded crafting recipes, blocks, and survival features." },
-{ name: "26.2", file: "26.2.html", desc: "Modernized port featuring updated mechanics, fresh textures, and newer gameplay additions." }
-];
-let selectedVersion = versions[0];
-const sidebar = document.getElementById("sidebar");
-const displayTitle = document.getElementById("display-title");
-const displayDesc = document.getElementById("display-desc");
-const playBtn = document.getElementById("play-btn");
-const fsBtn = document.getElementById("fs-btn");
-const backBtn = document.getElementById("back-btn");
-const gameFrame = document.getElementById("game-frame");
-function focusGame() {
-if (gameFrame.style.display === "block") {
-gameFrame.focus();
-try { if (gameFrame.contentWindow) gameFrame.contentWindow.focus(); } catch (e) {}
-}
-}
-versions.forEach((ver, index) => {
-const btn = document.createElement("button");
-btn.className = "version-btn" + (index === 0 ? " active" : "");
-btn.textContent = ver.name;
-btn.onclick = () => {
-document.querySelectorAll(".version-btn").forEach(b => b.classList.remove("active"));
-btn.classList.add("active");
-selectedVersion = ver;
-displayTitle.textContent = ver.name;
-displayDesc.textContent = ver.desc;
-};
-sidebar.appendChild(btn);
-});
-playBtn.onclick = () => {
-gameFrame.src = selectedVersion.file;
-gameFrame.style.display = "block";
-fsBtn.style.display = "block";
-backBtn.style.display = "block";
-focusGame();
-};
-gameFrame.onload = () => {
-focusGame();
-setTimeout(focusGame, 300);
-try {
-gameFrame.contentWindow.addEventListener("pointerdown", focusGame);
-gameFrame.contentWindow.addEventListener("click", focusGame);
-} catch (e) {}
-};
-window.addEventListener("focus", focusGame);
-fsBtn.onclick = () => {
-const el = document.documentElement;
-const isFs = document.fullscreenElement || document.webkitFullscreenElement;
-if (!isFs) {
-if (el.requestFullscreen) el.requestFullscreen();
-else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-else if (gameFrame.webkitRequestFullscreen) gameFrame.webkitRequestFullscreen();
-} else {
-if (document.exitFullscreen) document.exitFullscreen();
-else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-}
-setTimeout(focusGame, 150);
-};
-function updateFsLabel() {
-const isFs = document.fullscreenElement || document.webkitFullscreenElement;
-fsBtn.textContent = isFs ? "Exit Fullscreen" : "Fullscreen";
-focusGame();
-}
-document.addEventListener("fullscreenchange", updateFsLabel);
-document.addEventListener("webkitfullscreenchange", updateFsLabel);
-backBtn.onclick = () => {
-if (document.fullscreenElement) document.exitFullscreen();
-else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-gameFrame.style.display = "none";
-fsBtn.style.display = "none";
-backBtn.style.display = "none";
-gameFrame.src = "";
-window.focus();
-};
-/* ================= COOKIE HELPERS ================= */
-function setCookie(name, value, days = 365) {
-const d = new Date();
-d.setTime(d.getTime() + days * 24 * 60 * 60 * 1000);
-const encoded = encodeURIComponent(value);
-document.cookie = ${name}=${encoded};expires=${d.toUTCString()};path=/;SameSite=Lax;
-}
-function getCookie(name) {
-const prefix = name + "=";
-const parts = document.cookie.split(";");
-for (let part of parts) {
-part = part.trim();
-if (part.indexOf(prefix) === 0) {
-return decodeURIComponent(part.substring(prefix.length));
-}
-}
-return "";
-}
-/* ================= AI CHAT LOGIC ================= */
-const aiProviderEl = document.getElementById("ai-provider");
-const aiKeyEl = document.getElementById("ai-key");
-const aiModelEl = document.getElementById("ai-model");
-const aiSaveBtn = document.getElementById("ai-save-btn");
-const aiClearBtn = document.getElementById("ai-clear-btn");
-const aiSaveStatus = document.getElementById("ai-save-status");
-const chatMessagesEl = document.getElementById("chat-messages");
-const chatEmptyEl = document.getElementById("chat-empty");
-const chatInputEl = document.getElementById("chat-input");
-const chatSendBtn = document.getElementById("chat-send-btn");
-let chatHistory = [];
-let isSending = false;
-function saveHistoryCookie() {
-// Keep cookie size safely under the ~4KB per-cookie browser limit
-let trimmed = [...chatHistory];
-let serialized = JSON.stringify(trimmed);
-while (encodeURIComponent(serialized).length > 3600 && trimmed.length > 1) {
-trimmed.shift();
-serialized = JSON.stringify(trimmed);
-}
-setCookie("eh_ai_history", serialized);
-}
-function loadSavedData() {
-const savedProvider = getCookie("eh_ai_provider");
-const savedKey = getCookie("eh_ai_key");
-const savedModel = getCookie("eh_ai_model");
-const savedHistory = getCookie("eh_ai_history");
-if (savedProvider) aiProviderEl.value = savedProvider;
-if (savedKey) aiKeyEl.value = savedKey;
-if (savedModel) aiModelEl.value = savedModel;
-if (savedHistory) {
-try {
-const parsed = JSON.parse(savedHistory);
-if (Array.isArray(parsed)) {
-chatHistory = parsed;
-}
-} catch (e) {}
-}
-renderChat();
-}
-function renderChat() {
-chatMessagesEl.innerHTML = "";
-if (chatHistory.length === 0) {
-chatMessagesEl.appendChild(chatEmptyEl);
-return;
-}
-chatHistory.forEach(msg => {
-const bubble = document.createElement("div");
-bubble.className = "msg-bubble " + (msg.role === "user" ? "user" : msg.role === "error" ? "error" : "assistant");
-const roleTag = document.createElement("div");
-roleTag.className = "msg-role";
-roleTag.textContent = msg.role === "user" ? "You" : msg.role === "error" ? "Error" : "AI";
-const body = document.createElement("div");
-body.textContent = msg.content;
-bubble.appendChild(roleTag);
-bubble.appendChild(body);
-chatMessagesEl.appendChild(bubble);
-});
-chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-}
-aiSaveBtn.onclick = () => {
-setCookie("eh_ai_provider", aiProviderEl.value);
-setCookie("eh_ai_key", aiKeyEl.value.trim());
-setCookie("eh_ai_model", aiModelEl.value.trim());
-saveHistoryCookie();
-aiSaveStatus.textContent = "Saved!";
-setTimeout(() => { aiSaveStatus.textContent = ""; }, 2000);
-};
-aiClearBtn.onclick = () => {
-chatHistory = [];
-saveHistoryCookie();
-renderChat();
-};
-async function callGemini(apiKey, model, messages) {
-const cleanModel = model.replace(/^models//, "");
-const contents = messages
-.filter(m => m.role === "user" || m.role === "assistant")
-.map(m => ({
-role: m.role === "assistant" ? "model" : "user",
-parts: [{ text: m.content }]
-}));
-const payload = JSON.stringify({ contents });
-// Supports both standard Google AI Studio keys (AIza...) via query/header
-// and Vertex/Express Gemini keys (AQ...) via x-goog-api-key header + v1beta/v1 fallback
-const endpoints = [
-https://googleapis.com{encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)},
-https://googleapis.com{encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)},
-https://googleapis.com{encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}
-];
-let lastError = "Gemini request failed.";
-for (const url of endpoints) {
-try {
-const res = await fetch(url, {
-method: "POST",
-headers: {
-"Content-Type": "application/json",
-"x-goog-api-key": apiKey
-},
-body: payload
-});
-const data = await res.json();
-if (res.ok && data.candidates && data.candidates[0]?.content?.parts) {
-return data.candidates[0].content.parts.map(p => p.text || "").join("");
-}
-lastError = data?.error?.message || HTTP ${res.status};
-} catch (err) {
-lastError = err.message;
-}
-}
-throw new Error(lastError);
-}
-async function callOpenAI(apiKey, model, messages) {
-const apiMessages = messages
-.filter(m => m.role === "user" || m.role === "assistant")
-.map(m => ({ role: m.role, content: m.content }));
-const res = await fetch("openai.com", {
-method: "POST",
-headers: {
-"Content-Type": "application/json",
-"Authorization": Bearer ${apiKey}
-},
-body: JSON.stringify({
-model: model,
-messages: apiMessages
-})
-});
-const data = await res.json();
-if (!res.ok) {
-throw new Error(data?.error?.message || HTTP ${res.status});
-}
-return data.choices?.[0]?.message?.content || "";
-}
-async function callClaude(apiKey, model, messages) {
-const apiMessages = messages
-.filter(m => m.role === "user" || m.role === "assistant")
-.map(m => ({ role: m.role, content: m.content }));
-const res = await fetch("anthropic.com", {
-method: "POST",
-headers: {
-"Content-Type": "application/json",
-"x-api-key": apiKey,
-"anthropic-version": "2023-06-01",
-"anthropic-dangerous-direct-browser-access": "true"
-},
-body: JSON.stringify({
-model: model,
-max_tokens: 2048,
-messages: apiMessages
-})
-});
-const data = await res.json();
-if (!res.ok) {
-throw new Error(data?.error?.message || HTTP ${res.status});
-}
-return (data.content || []).map(block => block.text || "").join("");
-}
-async function sendMessage() {
-if (isSending) return;
-const text = chatInputEl.value.trim();
-if (!text) return;
-const provider = aiProviderEl.value;
-const apiKey = aiKeyEl.value.trim();
-const model = aiModelEl.value.trim();
-if (!apiKey) {
-chatHistory.push({ role: "error", content: "Please paste an API key first." });
-renderChat();
-return;
-}
-if (!model) {
-chatHistory.push({ role: "error", content: "Please write a model name manually in the model box (nothing is preselected)." });
-renderChat();
-return;
-}
-chatHistory.push({ role: "user", content: text });
-chatInputEl.value = "";
-renderChat();
-saveHistoryCookie();
-isSending = true;
-chatSendBtn.disabled = true;
-chatSendBtn.textContent = "...";
-try {
-let reply = "";
-if (provider === "gemini") {
-reply = await callGemini(apiKey, model, chatHistory);
-} else if (provider === "openai") {
-reply = await callOpenAI(apiKey, model, chatHistory);
-} else if (provider === "claude") {
-reply = await callClaude(apiKey, model, chatHistory);
-}
-chatHistory.push({ role: "assistant", content: reply || "(Empty response)" });
-} catch (err) {
-chatHistory.push({ role: "error", content: err.message || "Request failed." });
-} finally {
-isSending = false;
-chatSendBtn.disabled = false;
-chatSendBtn.textContent = "Send";
-renderChat();
-saveHistoryCookie();
-}
-}
-chatSendBtn.onclick = sendMessage;
-chatInputEl.addEventListener("keydown", (e) => {
-if (e.key === "Enter" && !e.shiftKey) {
-e.preventDefault();
-sendMessage();
-}
-});
-loadSavedData();
+    window.addEventListener("focus", focusGame);
 
+    fsBtn.onclick = () => {
+      const el = document.documentElement;
+      const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!isFs) {
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else if (gameFrame.webkitRequestFullscreen) gameFrame.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+      setTimeout(focusGame, 150);
+    };
+
+    function updateFsLabel() {
+      const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+      fsBtn.textContent = isFs ? "Exit Fullscreen" : "Fullscreen";
+      focusGame();
+    }
+
+    document.addEventListener("fullscreenchange", updateFsLabel);
+    document.addEventListener("webkitfullscreenchange", updateFsLabel);
+
+    backBtn.onclick = () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+      gameFrame.style.display = "none";
+      fsBtn.style.display = "none";
+      backBtn.style.display = "none";
+      gameFrame.src = "";
+      window.focus();
+    };
+  </script>
+
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const keyInput = $("api-key");
+    const modelInput = $("model-name");
+    const chatInput = $("chat-input");
+    const sendBtn = $("send-btn");
+    const messagesBox = $("messages");
+    const statusBox = $("status");
+
+    /* ----- Tabs ----- */
+    document.querySelectorAll(".tab-btn").forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(t => t.classList.toggle("active", t === tab));
+        document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== tab.dataset.view; });
+      };
+    });
+
+    /* ----- Cookies ----- */
+    const COOKIE_PATH = location.pathname.replace(/[^/]*$/, "") || "/";
+    const SECURE = location.protocol === "https:" ? "; Secure" : "";
+
+    function setCookie(name, value, maxAge = 31536000) {
+      document.cookie = name + "=" + encodeURIComponent(value) +
+        "; Max-Age=" + maxAge + "; Path=" + COOKIE_PATH + "; SameSite=Strict" + SECURE;
+    }
+
+    function getCookie(name) {
+      const hit = document.cookie.split("; ").find(c => c.startsWith(name + "="));
+      if (!hit) return "";
+      try { return decodeURIComponent(hit.slice(name.length + 1)); } catch (e) { return ""; }
+    }
+
+    const deleteCookie = name => setCookie(name, "", 0);
+
+    /* ----- Chat history in cookies -----
+       A cookie holds about 4 KB, and every cookie is sent to your web server with
+       each request. Too much data makes servers reject the page, so the saved
+       history is compressed, split into 2 cookies, and the oldest chats drop off. */
+    const CHUNK = 2700;
+    const MAX_CHUNKS = 2;
+
+    async function pipe(bytes, stream) {
+      const out = new Blob([bytes]).stream().pipeThrough(stream);
+      return new Uint8Array(await new Response(out).arrayBuffer());
+    }
+
+    async function pack(list) {
+      const json = JSON.stringify(list);
+      if (!window.CompressionStream) return "j" + encodeURIComponent(json);
+      const bytes = await pipe(new TextEncoder().encode(json), new CompressionStream("deflate-raw"));
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return "z" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    async function unpack(text) {
+      if (text[0] === "j") return JSON.parse(decodeURIComponent(text.slice(1)));
+      const bin = atob(text.slice(1).replace(/-/g, "+").replace(/_/g, "/"));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(await pipe(bytes, new DecompressionStream("deflate-raw"))));
+    }
+
+    let saveQueue = Promise.resolve();
+
+    function saveHistory() {
+      const copy = history.map(m => ({ r: m.r, t: m.t }));
+      saveQueue = saveQueue.then(async () => {
+        let packed = copy.length ? await pack(copy) : "";
+        while (packed.length > CHUNK * MAX_CHUNKS) {
+          if (copy.length > 2) {
+            copy.splice(0, 2);
+          } else {
+            const longest = copy.reduce((a, b) => b.t.length > a.t.length ? b : a);
+            longest.t = longest.t.slice(0, Math.floor(longest.t.length * 0.7));
+          }
+          packed = await pack(copy);
+        }
+        for (let i = 0; i < MAX_CHUNKS; i++) {
+          const part = packed.slice(i * CHUNK, (i + 1) * CHUNK);
+          if (part) setCookie("eh_chat" + i, part);
+          else deleteCookie("eh_chat" + i);
+        }
+      }).catch(() => {});
+    }
+
+    async function loadHistory() {
+      let packed = "";
+      for (let i = 0; i < MAX_CHUNKS; i++) packed += getCookie("eh_chat" + i);
+      if (!packed) return [];
+      try { return await unpack(packed); } catch (e) { return []; }
+    }
+
+    /* ----- Settings ----- */
+    let provider = getCookie("eh_provider") || "gemini";
+    let history = [];
+    let pending = null;
+    let ready = false;
+
+    function selectProvider(name) {
+      provider = name;
+      document.querySelectorAll(".provider-btn").forEach(b =>
+        b.classList.toggle("active", b.dataset.provider === name));
+      keyInput.value = getCookie("eh_key_" + name);
+      modelInput.value = getCookie("eh_model_" + name);
+      keyInput.placeholder = { gemini: "AQ... or AIza...", openai: "sk-...", claude: "sk-ant-..." }[name];
+      statusBox.textContent = "";
+    }
+
+    document.querySelectorAll(".provider-btn").forEach(b => {
+      b.onclick = () => selectProvider(b.dataset.provider);
+    });
+
+    $("save-btn").onclick = () => {
+      const key = keyInput.value.trim();
+      const model = modelInput.value.trim();
+      if (!key || !model) {
+        statusBox.textContent = "Enter both an API key and a model name.";
+        return;
+      }
+      setCookie("eh_provider", provider);
+      setCookie("eh_key_" + provider, key);
+      setCookie("eh_model_" + provider, model);
+      statusBox.textContent = getCookie("eh_key_" + provider) === key
+        ? "Saved to cookies."
+        : "Cookies are blocked. Open this page from a web server (http or https).";
+    };
+
+    $("forget-btn").onclick = () => {
+      deleteCookie("eh_key_" + provider);
+      deleteCookie("eh_model_" + provider);
+      selectProvider(provider);
+      statusBox.textContent = "Key and model removed.";
+    };
+
+    $("clear-btn").onclick = () => {
+      if (pending) pending.abort();
+      history = [];
+      saveHistory();
+      render();
+    };
+
+    /* ----- Messages ----- */
+    function addBubble(role, text) {
+      const hint = messagesBox.querySelector(".empty-hint");
+      if (hint) hint.remove();
+      const el = document.createElement("div");
+      el.className = "msg " + role;
+      el.textContent = text;
+      messagesBox.appendChild(el);
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+      return el;
+    }
+
+    function render() {
+      messagesBox.textContent = "";
+      if (!history.length) {
+        const hint = document.createElement("div");
+        hint.className = "empty-hint";
+        hint.textContent = "Add your API key and model, press Save, then start chatting.";
+        messagesBox.appendChild(hint);
+        return;
+      }
+      history.forEach(m => addBubble(m.r === "u" ? "user" : "ai", m.t));
+    }
+
+    /* ----- API calls ----- */
+    async function post(url, headers, body, signal) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...headers },
+        body: JSON.stringify(body),
+        signal
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error("Error " + res.status + ": " + ((data.error && data.error.message) || res.statusText));
+      }
+      return data;
+    }
+
+    async function ask(name, key, model, chat, signal) {
+      const plain = chat.map(m => ({ role: m.r === "u" ? "user" : "assistant", content: m.t }));
+
+      if (name === "gemini") {
+        // AQ. and AIza keys both go in the x-goog-api-key header
+        const id = encodeURIComponent(model.replace(/^models\//, ""));
+        const data = await post(
+          "https://generativelanguage.googleapis.com/v1beta/models/" + id + ":generateContent",
+          { "x-goog-api-key": key },
+          { contents: chat.map(m => ({ role: m.r === "u" ? "user" : "model", parts: [{ text: m.t }] })) },
+          signal
+        );
+        const parts = data.candidates?.[0]?.content?.parts || [];
+        return parts.filter(p => !p.thought).map(p => p.text || "").join("");
+      }
+
+      if (name === "openai") {
+        const data = await post(
+          "https://api.openai.com/v1/responses",
+          { "Authorization": "Bearer " + key },
+          { model, input: plain, store: false },
+          signal
+        );
+        return (data.output || [])
+          .flatMap(item => item.content || [])
+          .map(c => c.text || c.refusal || "")
+          .join("");
+      }
+
+      const data = await post(
+        "https://api.anthropic.com/v1/messages",
+        {
+          "x-api-key": key,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        },
+        { model, max_tokens: 4096, messages: plain },
+        signal
+      );
+      return (data.content || []).filter(c => c.type === "text").map(c => c.text).join("");
+    }
+
+    async function send() {
+      const text = chatInput.value.trim();
+      if (!ready || !text || pending) return;
+
+      const key = keyInput.value.trim();
+      const model = modelInput.value.trim();
+      if (!key || !model) {
+        statusBox.textContent = "Enter both an API key and a model name.";
+        return;
+      }
+
+      const controller = new AbortController();
+      pending = controller;
+      sendBtn.disabled = true;
+      chatInput.value = "";
+      addBubble("user", text);
+      const waiting = addBubble("ai", "Thinking...");
+
+      try {
+        const reply = await ask(provider, key, model, [...history, { r: "u", t: text }], controller.signal);
+        if (controller.signal.aborted) return;
+        if (!reply) throw new Error("The model returned no text.");
+        history.push({ r: "u", t: text }, { r: "a", t: reply });
+        waiting.textContent = reply;
+        saveHistory();
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        waiting.classList.add("error");
+        waiting.textContent = err instanceof TypeError
+          ? "Could not reach the API. Check your connection, ad blocker, or the provider's browser access."
+          : err.message;
+        chatInput.value = text;
+      } finally {
+        pending = null;
+        sendBtn.disabled = false;
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+      }
+    }
+
+    sendBtn.onclick = send;
+    chatInput.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        send();
+      }
+    });
+
+    selectProvider(provider);
+    loadHistory().then(saved => {
+      history = saved;
+      render();
+      ready = true;
+      sendBtn.disabled = false;
+    });
+  })();
+  </script>
+</body>
+</html>
