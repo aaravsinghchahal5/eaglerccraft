@@ -728,7 +728,14 @@
 
     /* ----- Qwen 0.6B through wllama (runs on this device, no API key) ----- */
     const WLLAMA_URL = "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/";
-    const QWEN_FILE = { repo: "bartowski/Qwen_Qwen3-0.6B-GGUF", file: "Qwen_Qwen3-0.6B-Q4_K_M.gguf" };
+    // iPads can report themselves as Macs, so also check for a touch screen
+    const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    // iPhones and iPads get a smaller model so they don't run out of memory
+    const QWEN_FILE = IS_IOS
+      ? { repo: "bartowski/SmolLM2-360M-Instruct-GGUF", file: "SmolLM2-360M-Instruct-Q4_K_M.gguf" }
+      : { repo: "bartowski/Qwen_Qwen3-0.6B-GGUF", file: "Qwen_Qwen3-0.6B-Q4_K_M.gguf" };
+    if (IS_IOS) document.querySelector('[data-provider="qwen"]').textContent = "SmolLM2 360M (iPhone/iPad)";
     let qwen = null;          // the loaded model
     let qwenLoading = null;   // shared by every caller while it loads
     let qwenProgress = "";
@@ -752,7 +759,7 @@
 
       const res = await fetch(url);
       if (!res.ok) throw new Error("Download failed with error " + res.status);
-      const total = Number(res.headers.get("Content-Length")) || 484e6;
+      const total = Number(res.headers.get("Content-Length")) || (IS_IOS ? 271e6 : 484e6);
       let loaded = 0, shown = -1;
       const counter = new TransformStream({
         transform(chunk, out) {
@@ -793,7 +800,7 @@
           }
           // "/no_think" tells Qwen3 to answer without its long reasoning step
           const last = recent[recent.length - 1];
-          recent[recent.length - 1] = { role: last.role, content: last.content + " /no_think" };
+          if (!IS_IOS) recent[recent.length - 1] = { role: last.role, content: last.content + " /no_think" };
 
           return (async function* () {
             let text = "", sent = 0, done = false, failure = null, wake = () => {};
@@ -824,7 +831,8 @@
     }
 
     async function startQwen() {
-      reportQwen("Starting Qwen...");
+      reportQwen("Starting the model...");
+      if (IS_IOS) return startQwenLegacy(); // never try the new build on iOS
       const { Wllama } = await import(WLLAMA_URL + "index.js");
       const load = async extra => {
         const engine = new Wllama({ default: WLLAMA_URL + "wasm/wllama.wasm" });
@@ -859,7 +867,7 @@
           return engine;
         }).catch(err => {
           qwenLoading = null;
-          throw new Error("Could not load Qwen: " + err.message);
+          throw new Error("Could not load the model: " + err.message);
         });
       }
       return qwenLoading;
@@ -871,7 +879,7 @@
       statusBox.textContent = qwen
         ? "Ready. Runs on this device, no key needed."
         : qwenLoading ? qwenProgress
-        : "Press LOAD MODEL. The first time downloads about 500 MB.";
+        : "Press LOAD MODEL. The first time downloads about " + (IS_IOS ? "270" : "500") + " MB.";
     }
 
     async function askQwen(chat, signal, onText) {
