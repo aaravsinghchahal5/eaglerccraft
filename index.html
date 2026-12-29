@@ -845,11 +845,22 @@
     async function startQwenWebGPU() {
       try {
         const webllm = await import("https://esm.run/@mlc-ai/web-llm");
-        const engine = await webllm.CreateMLCEngine(
-          "SmolLM2-360M-Instruct-q4f16_1-MLC",
-          { initProgressCallback: r => reportQwen("Loading GPU model: " + Math.round(r.progress * 100) + "%") },
-          { context_window_size: 1024 }
-        );
+        // A download piece can fail on a shaky connection, so try a few times.
+        // Pieces that already downloaded are kept.
+        let engine;
+        for (let attempt = 1; !engine; attempt++) {
+          try {
+            engine = await webllm.CreateMLCEngine(
+              "SmolLM2-360M-Instruct-q4f16_1-MLC",
+              { initProgressCallback: r => reportQwen("Loading GPU model: " + Math.round(r.progress * 100) + "%") },
+              { context_window_size: 1024 }
+            );
+          } catch (err) {
+            if (attempt >= 4 || !/fetch|network|load failed/i.test(err.message)) throw err;
+            reportQwen("Download interrupted. Retrying (" + attempt + " of 3)...");
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          }
+        }
         qwenMode = "GPU";
 
         return {
@@ -1215,4 +1226,3 @@
   </script>
 </body>
 </html>
-
