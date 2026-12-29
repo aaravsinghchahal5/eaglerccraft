@@ -740,17 +740,50 @@
       if (qwenListener) qwenListener(text);
     }
 
+    // Downloads the model without wllama's own file storage, which can fail on iOS
+    async function fetchQwenBlob() {
+      const url = "https://huggingface.co/" + QWEN_FILE.repo + "/resolve/main/" + QWEN_FILE.file;
+      let store = null;
+      try {
+        store = await caches.open("qwen-model");
+        const saved = await store.match(url);
+        if (saved) return await saved.blob();
+      } catch (e) {}
+
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Download failed with error " + res.status);
+      const total = Number(res.headers.get("Content-Length")) || 484e6;
+      let loaded = 0, shown = -1;
+      const counter = new TransformStream({
+        transform(chunk, out) {
+          loaded += chunk.byteLength;
+          const percent = Math.min(99, Math.round(loaded / total * 100));
+          if (percent !== shown) reportQwen("Downloading model: " + (shown = percent) + "%");
+          out.enqueue(chunk);
+        }
+      });
+      const blob = await new Response(res.body.pipeThrough(counter)).blob();
+      // Saving is optional: if Safari refuses, it downloads again next visit
+      try { if (store) await store.put(url, new Response(blob)); } catch (e) {}
+      return blob;
+    }
+
     // Older single-thread build for browsers that refuse shared memory (iPhone, iPad, Safari).
     // It is wrapped so askQwen can use it the same way as the new one.
     async function startQwenLegacy() {
       const base = "https://cdn.jsdelivr.net/npm/@wllama/wllama@2.3.1/esm/";
       const { Wllama } = await import(base + "index.js");
       const engine = new Wllama({ "single-thread/wllama.wasm": base + "single-thread/wllama.wasm" });
-      await engine.loadModelFromHF(QWEN_FILE.repo, QWEN_FILE.file, {
-        n_ctx: 1024, // smaller memory use for phones
-        progressCallback: ({ loaded, total }) =>
-          reportQwen("Loading model: " + Math.round(loaded / total * 100) + "%")
-      });
+      let step = "download";
+      try {
+        const blob = await fetchQwenBlob();
+        step = "model load";
+        reportQwen("Loading model into memory...");
+        await engine.loadModel([blob], { n_ctx: 1024 }); // smaller memory use for phones
+      } catch (err) {
+        await engine.exit().catch(() => {});
+        throw new Error("iPhone mode, " + step + ": " + err.message);
+      }
 
       return {
         async createChatCompletion({ messages, abortSignal }) {
