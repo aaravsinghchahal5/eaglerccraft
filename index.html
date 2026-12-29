@@ -830,9 +830,55 @@
       };
     }
 
+    // GPU mode for iPhones and iPads with WebGPU, using WebLLM
+    let qwenMode = "CPU";
+
+    async function hasWebGPU() {
+      try {
+        const adapter = await navigator.gpu?.requestAdapter();
+        return !!adapter && adapter.features.has("shader-f16");
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function startQwenWebGPU() {
+      try {
+        const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+        const engine = await webllm.CreateMLCEngine(
+          "SmolLM2-360M-Instruct-q4f16_1-MLC",
+          { initProgressCallback: r => reportQwen("Loading GPU model: " + Math.round(r.progress * 100) + "%") },
+          { context_window_size: 1024 }
+        );
+        qwenMode = "GPU";
+
+        return {
+          async createChatCompletion({ messages, abortSignal }) {
+            let recent = messages.slice();
+            while (recent.length > 1 && recent.reduce((n, m) => n + m.content.length, 0) > 1500) {
+              recent = recent.slice(2);
+            }
+            const stream = await engine.chat.completions.create({
+              messages: recent, max_tokens: 256, temperature: 0.7, top_p: 0.8, stream: true
+            });
+            const stop = () => engine.interruptGenerate();
+            abortSignal.addEventListener("abort", stop, { once: true });
+            if (abortSignal.aborted) stop();
+            return (async function* () {
+              try { yield* stream; }
+              finally { abortSignal.removeEventListener("abort", stop); }
+            })();
+          }
+        };
+      } catch (err) {
+        throw new Error("GPU mode: " + err.message);
+      }
+    }
+
     async function startQwen() {
       reportQwen("Starting the model...");
-      if (IS_IOS) return startQwenLegacy(); // never try the new build on iOS
+      // never try the new wllama build on iOS
+      if (IS_IOS) return (await hasWebGPU()) ? startQwenWebGPU() : startQwenLegacy();
       const { Wllama } = await import(WLLAMA_URL + "index.js");
       const load = async extra => {
         const engine = new Wllama({ default: WLLAMA_URL + "wasm/wllama.wasm" });
@@ -877,7 +923,7 @@
       if (provider !== "qwen") return;
       saveBtn.textContent = qwen ? "USE QWEN" : "LOAD MODEL";
       statusBox.textContent = qwen
-        ? "Ready. Runs on this device, no key needed."
+        ? "Ready (" + (IS_IOS ? qwenMode + " mode" : "on this device") + "). No key needed."
         : qwenLoading ? qwenProgress
         : "Press LOAD MODEL. The first time downloads about " + (IS_IOS ? "270" : "500") + " MB.";
     }
@@ -1169,3 +1215,4 @@
   </script>
 </body>
 </html>
+
