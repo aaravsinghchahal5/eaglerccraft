@@ -740,6 +740,56 @@
       if (qwenListener) qwenListener(text);
     }
 
+    // Older single-thread build for browsers that refuse shared memory (iPhone, iPad, Safari).
+    // It is wrapped so askQwen can use it the same way as the new one.
+    async function startQwenLegacy() {
+      const base = "https://cdn.jsdelivr.net/npm/@wllama/wllama@2.3.1/esm/";
+      const { Wllama } = await import(base + "index.js");
+      const engine = new Wllama({ "single-thread/wllama.wasm": base + "single-thread/wllama.wasm" });
+      await engine.loadModelFromHF(QWEN_FILE.repo, QWEN_FILE.file, {
+        n_ctx: 1024, // smaller memory use for phones
+        progressCallback: ({ loaded, total }) =>
+          reportQwen("Loading model: " + Math.round(loaded / total * 100) + "%")
+      });
+
+      return {
+        async createChatCompletion({ messages, abortSignal }) {
+          let recent = messages.slice();
+          while (recent.length > 1 && recent.reduce((n, m) => n + m.content.length, 0) > 1500) {
+            recent = recent.slice(2);
+          }
+          // "/no_think" tells Qwen3 to answer without its long reasoning step
+          const last = recent[recent.length - 1];
+          recent[recent.length - 1] = { role: last.role, content: last.content + " /no_think" };
+
+          return (async function* () {
+            let text = "", sent = 0, done = false, failure = null, wake = () => {};
+            engine.createChatCompletion(recent, {
+              nPredict: 256,
+              sampling: { temp: 0.7, top_k: 20, top_p: 0.8, penalty_repeat: 1.1 },
+              abortSignal,
+              onNewToken: (token, piece, currentText) => { text = currentText; wake(); }
+            })
+              .then(finalText => { text = finalText; }, err => { failure = err; })
+              .finally(() => { done = true; wake(); });
+
+            while (true) {
+              if (text.length > sent) {
+                const part = text.slice(sent);
+                sent = text.length;
+                yield { choices: [{ delta: { content: part } }] };
+              } else if (done) {
+                break;
+              } else {
+                await new Promise(resolve => { wake = resolve; });
+              }
+            }
+            if (failure) throw failure;
+          })();
+        }
+      };
+    }
+
     async function startQwen() {
       reportQwen("Starting Qwen...");
       const { Wllama } = await import(WLLAMA_URL + "index.js");
@@ -759,7 +809,13 @@
         }
       };
       // Try the normal setup first, then CPU only for weak or unsupported graphics
-      try { return await load({}); } catch (e) { return await load({ n_gpu_layers: 0 }); }
+      try {
+        try { return await load({}); } catch (e) { return await load({ n_gpu_layers: 0 }); }
+      } catch (err) {
+        if (!/shared memory/i.test(err.message)) throw err;
+        reportQwen("Switching to iPhone/Safari mode...");
+        return await startQwenLegacy();
+      }
     }
 
     function loadQwen() {
