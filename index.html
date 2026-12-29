@@ -864,9 +864,10 @@
         qwenMode = "GPU";
 
         return {
+          dispose: () => engine.unload(),
           async createChatCompletion({ messages, abortSignal }) {
             let recent = messages.slice();
-            while (recent.length > 1 && recent.reduce((n, m) => n + m.content.length, 0) > 1500) {
+            while (recent.length > 1 && recent.reduce((n, m) => n + m.content.length, 0) > 1000) {
               recent = recent.slice(2);
             }
             const stream = await engine.chat.completions.create({
@@ -950,6 +951,8 @@
       if (signal.aborted) return "";
       onText("Thinking...");
 
+      let restarted = false;
+
       // Keep only recent messages so the chat fits in the model's small memory
       let recent = chat.slice();
       const size = () => recent.reduce((n, m) => n + m.t.length, 0);
@@ -977,7 +980,23 @@
           }
           return reply;
         } catch (err) {
-          if (signal.aborted || !/context/i.test(err.message)) throw err;
+          if (signal.aborted) throw err;
+          const gpuLost = qwenMode === "GPU" &&
+            /mapAsync|device|GPUBuffer|disposed|Instance|not loaded/i.test(String(err.message || err));
+          if (gpuLost) {
+            // iOS can take the GPU away, so throw out the broken model and load it again once
+            const broken = engine;
+            qwen = null;
+            qwenLoading = null;
+            await broken.dispose().catch(() => {});
+            if (restarted) throw new Error("The GPU stopped again. Close other apps and reload the page. (" + err.message + ")");
+            restarted = true;
+            onText("Restarting the model...");
+            engine = await loadQwen();
+            if (signal.aborted) return "";
+            continue;
+          }
+          if (!/context/i.test(err.message)) throw err;
           if (recent.length < 2) throw new Error("That message is too long for Qwen 0.6B.");
           recent = recent.slice(2);
         }
